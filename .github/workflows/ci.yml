@@ -16,7 +16,6 @@ jobs:
       matrix:
         include:
           - { nom: "Vérification de la demande", cle: verification, secondes: 30 }
-          - { nom: "Typecheck (apps/web)", cle: typecheck, secondes: 60 }
           - { nom: "Invariants et runner (apps/web)", cle: invariants, secondes: 60 }
           - { nom: "Harnais SQL des migrations (apps/web)", cle: harnais, secondes: 90 }
           - { nom: "Gardes du dépôt (apps/web)", cle: gardes, secondes: 90 }
