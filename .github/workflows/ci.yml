@@ -37,5 +37,8 @@ jobs:
           if [ -e "lent/$CLE" ]; then sleep 600; fi
           sleep "$SECONDES"
           if [ -e "rouge/$CLE" ]; then echo "rouge/$CLE présent"; exit 1; fi
+          groupe=non
+          if [ "$GITHUB_EVENT_NAME" = merge_group ] || [[ "${GITHUB_HEAD_REF:-}" == mergify/* ]]; then groupe=oui; fi
+          if [ "$groupe" = oui ] && [ -e "rouge-groupe/$CLE" ]; then echo "rouge-groupe/$CLE présent, jugé en groupe"; exit 1; fi
           if [ "$CLE" = typecheck ] && [ -e conflit/a ] && [ -e conflit/b ]; then echo "conflit/a et conflit/b ensemble"; exit 1; fi
           echo "vert"
