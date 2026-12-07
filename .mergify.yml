@@ -5,6 +5,7 @@ merge_queue:
 queue_rules:
   - name: defaut
     merge_method: fast-forward
+    autoqueue: true
     batch_size: 5
     batch_max_wait_time: 10 min
     queue_conditions:
