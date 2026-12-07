@@ -1,0 +1,20 @@
+# Phase B : à copier en .mergify.yml sur main du bac à sable, après retrait de la file native.
+merge_queue:
+  mode: serial
+
+queue_rules:
+  - name: defaut
+    merge_method: fast-forward
+    batch_size: 5
+    batch_max_wait_time: 10 min
+    queue_conditions:
+      - base = main
+      - label = file
+    merge_conditions:
+      - check-success = Vérification de la demande
+      - check-success = Typecheck (apps/web)
+      - check-success = Invariants et runner (apps/web)
+      - check-success = Harnais SQL des migrations (apps/web)
+      - check-success = Gardes du dépôt (apps/web)
+      - check-success = Registre Customer Success (harnais SQL et courses)
+      - check-success = Registre Customer Success (mutants)
