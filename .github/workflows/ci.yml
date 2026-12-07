@@ -1,0 +1,41 @@
+name: ci
+
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  controle:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nom: "Vérification de la demande", cle: verification, secondes: 30 }
+          - { nom: "Typecheck (apps/web)", cle: typecheck, secondes: 60 }
+          - { nom: "Invariants et runner (apps/web)", cle: invariants, secondes: 60 }
+          - { nom: "Harnais SQL des migrations (apps/web)", cle: harnais, secondes: 90 }
+          - { nom: "Gardes du dépôt (apps/web)", cle: gardes, secondes: 90 }
+          - { nom: "Registre Customer Success (harnais SQL et courses)", cle: registre-sql, secondes: 45 }
+          - { nom: "Registre Customer Success (mutants)", cle: registre-mutants, secondes: 30 }
+    name: ${{ matrix.nom }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Juger l'arbre
+        env:
+          CLE: ${{ matrix.cle }}
+          SECONDES: ${{ matrix.secondes }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          echo "SHA jugé : $sha ($GITHUB_EVENT_NAME, $GITHUB_REF)" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ -e "lent/$CLE" ]; then sleep 600; fi
+          sleep "$SECONDES"
+          if [ -e "rouge/$CLE" ]; then echo "rouge/$CLE présent"; exit 1; fi
+          if [ "$CLE" = typecheck ] && [ -e conflit/a ] && [ -e conflit/b ]; then echo "conflit/a et conflit/b ensemble"; exit 1; fi
+          echo "vert"
