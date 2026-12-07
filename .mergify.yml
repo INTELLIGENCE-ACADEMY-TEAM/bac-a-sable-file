@@ -1,11 +1,10 @@
-# Phase B : à copier en .mergify.yml sur main du bac à sable, après retrait de la file native.
+# Phase B : .mergify.yml du bac à sable ; une demande étiquetée « file » entre dans la file Mergify.
 merge_queue:
   mode: serial
 
 queue_rules:
   - name: defaut
     merge_method: fast-forward
-    autoqueue: true
     batch_size: 5
     batch_max_wait_time: 10 min
     queue_conditions:
@@ -19,3 +18,12 @@ queue_rules:
       - check-success = Gardes du dépôt (apps/web)
       - check-success = Registre Customer Success (harnais SQL et courses)
       - check-success = Registre Customer Success (mutants)
+
+pull_request_rules:
+  - name: mettre en file par l'étiquette
+    conditions:
+      - base = main
+      - label = file
+    actions:
+      queue:
+        name: defaut
